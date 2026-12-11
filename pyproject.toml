@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sec29-int-overflow-pipeline"
+version = "0.1.0"
+description = "Multi stage sec29-int-overflow-pipeline with counted accuracy, work, payload, intake, consistency, refusal and determinism targets"
+requires-python = ">=3.9"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
