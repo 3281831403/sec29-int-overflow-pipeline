@@ -1,8 +1,10 @@
 """Batch summary.
 
 Eleven fixed keys in the finished form: what was taken, what was refused and
-why, how many lanes the batch covers, the three counters, the busiest lanes and
-a version.  The text form is the same document with sorted keys.
+why, how many lanes and records the batch covers, the counters, the busiest
+lanes and a version.  Nothing time dependent enters the document, so the same
+batch always renders the same text.  The text form is the same document with
+sorted keys.
 """
 
 from __future__ import annotations
@@ -13,6 +15,8 @@ import json
 def _busiest(index):
     counts = {}
     for record in index["records"]:
+        if record["verdict"] != "overflow":
+            continue
         key = record["lane"]
         counts[key] = counts.get(key, 0) + 1
     return sorted(counts, key=lambda key: (-counts[key], key))[:3]
@@ -30,10 +34,10 @@ def build(state):
         "records": int(stats.get("accepted", 0)),
         "lanes": len(index["keys"]),
         "requests": int(stats.get("requests", 0)),
+        "served": int(stats.get("served", 0)),
         "memo_hits": int(store["hits"]),
         "memo_misses": int(store["misses"]),
         "top_lanes": _busiest(index),
-        "elapsed_ms": round(__import__("time").time() % 1000.0, 6),
         "version": "1",
     }
 

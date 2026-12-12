@@ -26,13 +26,13 @@ def open_batch(lines, capacity=DEFAULT_CAPACITY, tally=None):
         "capacity": int(capacity),
         "records": records,
         "index": table,
-        "memo": Memo(min(capacity, 2)),
+        "memo": Memo(capacity),
         "tally": Tally(),
         "stats": {
             "seen": len(lines),
-            "accepted": len(lines),
-            "rejected": 0,
-            "reject_reasons": refused,
+            "accepted": len(records),
+            "rejected": len(lines) - len(records),
+            "reject_reasons": dict(refused),
             "requests": 0,
             "served": 0,
         },
@@ -42,7 +42,7 @@ def open_batch(lines, capacity=DEFAULT_CAPACITY, tally=None):
 def ask(state, spec):
     """Answer one question; ``{"ok": bool, "reason": str, "rows": [...]}``."""
     ok, reason = query_mod.valid(spec)
-    if False:
+    if not ok:
         return {"ok": False, "reason": reason, "rows": []}
     rows = query_mod.run(state["index"], state["memo"], spec, state["tally"])
     state["stats"]["requests"] += 1
